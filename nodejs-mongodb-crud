@@ -1,0 +1,62 @@
+
+const { MongoClient } = require('mongodb');
+
+const url = 'mongodb://127.0.0.1:27017';
+const client = new MongoClient(url);
+
+async function main() {
+    try {
+        // CONNECT TO MONGODB
+        await client.connect();
+        console.log("Connected successfully to MongoDB!");
+
+        const db = client.db('mydb');
+        const collection = db.collection('students');
+
+        // 1. INSERT OPERATION (CREATE)
+        const insertResult = await collection.insertOne({
+            name: "Uday",
+            age: 19,
+            course: "B.Tech CSE"
+        });
+
+        console.log("\n1. INSERT OPERATION");
+        console.log("Data inserted successfully!");
+        console.log(insertResult);
+
+        // 2. READ OPERATION
+        const students = await collection.find({}).toArray();
+
+        console.log("\n2. READ OPERATION");
+        console.log("Student Records:");
+        console.log(students);
+
+        // 3. UPDATE OPERATION
+        const updateResult = await collection.updateOne(
+            { name: "Uday" },
+            { $set: { age: 20 } }
+        );
+
+        console.log("\n3. UPDATE OPERATION");
+        console.log("Updated successfully!");
+        console.log("Modified records:", updateResult.modifiedCount);
+
+        // 4. DELETE OPERATION
+        const deleteResult = await collection.deleteOne({
+            name: "Uday"
+        });
+
+        console.log("\n4. DELETE OPERATION");
+        console.log("Deleted successfully!");
+        console.log("Deleted records:", deleteResult.deletedCount);
+
+    } catch (error) {
+        console.log("Error:", error);
+    } finally {
+        // CLOSE CONNECTION
+        await client.close();
+        console.log("\nMongoDB connection closed.");
+    }
+}
+
+main();
